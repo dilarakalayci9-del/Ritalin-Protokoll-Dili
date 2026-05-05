@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d5dfc">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Ritalin-Protokoll</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f7f5ff;--card:#fff;--text:#111827;--muted:#667085;--line:#e5e7eb;--violet:#7c6df2;--violetDark:#5b4bd6;--blue:#3b82f6;--green:#10b981;--orange:#f59e0b;--red:#ef4444;--purple:#a855f7;--cyan:#06b6d4;--shadow:0 10px 28px rgba(76,70,140,.12)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#f0edff 0%,#fbfaff 55%,#f8fafc 100%);color:var(--text)}
+.wrap{max-width:580px;margin:0 auto;padding:18px 14px 34px}
+h1{font-size:34px;margin:10px 0 6px;line-height:1.05}
+h2{font-size:22px;margin:0}
+h3{font-size:18px;margin:16px 0 8px}
+p{color:var(--muted);font-size:16px;line-height:1.32;margin:0 0 14px}
+.card{background:rgba(255,255,255,.96);border:1px solid #eeeafd;border-radius:26px;padding:18px;margin:16px 0;box-shadow:var(--shadow)}
+button{font:inherit;font-weight:800;border:0;border-radius:18px;padding:13px 12px;background:#fff;color:var(--text);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+button.active{background:linear-gradient(135deg,var(--violet),var(--violetDark));color:#fff;box-shadow:none}
+.btnRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.primary{width:100%;background:linear-gradient(135deg,var(--violet),var(--violetDark));color:#fff;box-shadow:none;margin-top:16px}
+.secondary{background:#f3f1ff;color:#342e75}
+.analysisBtn{background:linear-gradient(135deg,#ede9fe,#eef2ff);color:#4c1d95}
+.success{background:linear-gradient(135deg,#dcfce7,#d1fae5);color:#065f46}
+.danger{background:#fff;color:#991b1b;padding:9px 10px;border-radius:13px}
+label{font-size:18px;font-weight:850;display:block;margin:17px 0 8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.timeRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.nowBtn{white-space:nowrap;background:#ede9fe;color:#4c1d95;padding:13px 15px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px 16px;font-size:18px;color:var(--text)}
+textarea{min-height:82px;resize:vertical}
+.activities{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.activity{text-align:left}
+.activity.active{background:linear-gradient(135deg,#7c6df2,#5b4bd6);color:white;box-shadow:none}
+.activity.active::before{content:"✓ ";font-weight:900}
+.scale{background:#fbfbff;border:1px solid #e7e3ff;border-radius:20px;padding:15px;margin-top:12px}
+.scaleTop{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.scaleTitle{font-size:19px;font-weight:850}
+.hint{font-size:14px;color:var(--muted);margin-top:2px}
+.score{min-width:52px;text-align:center;border-radius:17px;background:#eeeafd;padding:9px 12px;font-weight:900;font-size:21px;color:#4c1d95}
+input[type=range]{padding:0;height:32px;accent-color:#7c6df2}
+.entry{border:1px solid #eeeafd;border-radius:18px;background:#fff;padding:13px;margin-top:10px}
+.entryTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.small{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px;font-size:14px;color:#374151}
+.dayBlock{border-top:1px solid #e8e3ff;padding-top:12px;margin-top:14px}
+.contextBlock{background:#fbfbff;border:1px solid #e8e3ff;border-radius:18px;padding:12px;margin:10px 0}
+.pastTitle{font-size:20px;font-weight:900;margin:20px 0 8px;color:#5145a5}
+.todayBlock{background:#f3f0ff;border:1px solid #d8d0ff;border-radius:22px;padding:12px;margin-top:12px}
+.panelHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.toggleText{font-size:14px;color:#6941c6;font-weight:800}
+.analysisPanel{display:none;margin-top:14px}
+.analysisPanel.open{display:block}
+.analysisBox{background:#fbfbff;border:1px solid #e8e3ff;border-radius:18px;padding:13px;margin-top:10px}
+.compactStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:#fff;border:1px solid #e5e7eb;border-radius:15px;padding:10px}
+.stat b{display:block;font-size:13px;color:#475569;margin-bottom:5px}
+.stat span{font-size:22px;font-weight:900;color:#4c1d95}
+.lineChartBox{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:12px;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.legendItem{display:flex;align-items:center;gap:6px;font-size:13px;color:#334155;font-weight:800}
+.legendDot{width:10px;height:10px;border-radius:999px}
+.lineScroll{overflow-x:auto}
+.avgBar{margin:12px 0}
+.avgBarTop{display:flex;justify-content:space-between;font-size:16px;margin-bottom:5px}
+.avgTrack{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.avgFill{height:100%;border-radius:999px;background:#7c6df2}
+.matrixScroll{overflow-x:auto;margin-top:10px}
+.matrix{min-width:620px}
+.matrixHeader,.matrixRow{display:grid;grid-template-columns:150px repeat(7,1fr);gap:6px;align-items:center}
+.matrixHeader{margin-bottom:6px}
+.matrixDate{text-align:center;font-size:13px;color:#64748b;font-weight:800}
+.matrixLabel{font-size:13px;font-weight:900;color:#334155}
+.matrixCell{height:42px;border-radius:13px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-weight:900;color:#111827}
+.matrixCell.empty{color:#94a3b8}
+.cat-focus.matrixCell{background:#dbeafe}
+.cat-restlessness.matrixCell{background:#ffedd5}
+.cat-impulsivity.matrixCell{background:#f3e8ff}
+.cat-mood.matrixCell{background:#d1fae5}
+.cat-organisation.matrixCell{background:#cffafe}
+.cat-sideEffects.matrixCell{background:#fee2e2}
+.activityTable{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:8px}
+.activityTable th{font-size:12px;text-align:left;color:#64748b}
+.activityTable td{font-size:14px;background:#fff;padding:9px;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb}
+.activityTable td:first-child{border-left:1px solid #e5e7eb;border-radius:12px 0 0 12px;font-weight:900}
+.activityTable td:last-child{border-right:1px solid #e5e7eb;border-radius:0 12px 12px 0}
+.dayTimeline{margin-top:12px;border-left:3px solid #ddd6fe;padding-left:12px}
+.timelineItem{position:relative;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:11px;margin:10px 0}
+.timelineItem:before{content:"";position:absolute;left:-20px;top:16px;width:12px;height:12px;border-radius:999px;background:#7c6df2}
+.timelineTime{font-weight:900;color:#4c1d95}
+.timelineScores{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;font-size:13px;color:#374151}
+.installTip{font-size:14px;color:#5b5b75;background:#f1edff;border-radius:16px;padding:11px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Ritalin-Protokoll</h1>
+<p>Schnelle Erfassung nach Aktivitäten – ohne Arbeit/Privat-Trennung, mit Tagesdosis, Verlauf, Analyse und Backup.</p>
+
+<div class="card">
+  <div class="row">
+    <div><label>Datum</label><input id="date" type="date"></div>
+    <div>
+      <label>Uhrzeit</label>
+      <div class="timeRow">
+        <input id="time" type="time">
+        <button class="nowBtn" onclick="setNow()">Jetzt</button>
+      </div>
+    </div>
+  </div>
+
+  <label>Tagesdosis</label>
+  <div class="contextBlock" style="background:#f3f0ff;border-color:#d8d0ff">
+    <div class="row">
+      <div><label style="font-size:15px;margin:0 0 6px">1. Einnahme Uhrzeit</label><input id="dose1Time" type="time"></div>
+      <div><label style="font-size:15px;margin:0 0 6px">1. Einnahme mg</label><input id="dose1Mg" inputmode="decimal" placeholder="z. B. 10"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label style="font-size:15px;margin:0 0 6px">2. Einnahme Uhrzeit</label><input id="dose2Time" type="time"></div>
+      <div><label style="font-size:15px;margin:0 0 6px">2. Einnahme mg</label><input id="dose2Mg" inputmode="decimal" placeholder="z. B. 5"></div>
+    </div>
+    <button class="success" style="width:100%;margin-top:10px" onclick="saveDailyDose()">💊 Tagesdosis speichern</button>
+    <div class="small" id="doseStatus" style="margin-top:8px">Noch keine Tagesdosis gespeichert.</div>
+  </div>
+
+  <label>Aktivitäten</label>
+  <p class="small" style="margin-top:-4px">Mehrfachauswahl möglich: antippen = auswählen, nochmals antippen = abwählen.</p>
+  <div class="activities" id="activities"></div>
+  <input id="customActivity" style="margin-top:10px" placeholder="Zusätzliche eigene Aktivität / Hinweis">
+
+  <div id="scales"></div>
+
+  <label>Notizen</label>
+  <textarea id="notes" placeholder="z. B. Wirkung lässt nach, Rebound, Appetit, Schlaf, Herzklopfen, besondere Situation ..."></textarea>
+
+  <button class="primary" onclick="addEntry()">✅ Eintrag speichern</button>
+  <div class="btnRow">
+    <button class="success" onclick="scrollToEntries()">📋 Einträge</button>
+    <button class="analysisBtn" onclick="toggleAnalysis()">📊 Analyse</button>
+  </div>
+  <div class="btnRow">
+    <button class="secondary" onclick="downloadBackup()">💾 Backup</button>
+    <button class="secondary" onclick="document.getElementById('backupFile').click()">⬆️ Backup importieren</button>
+  </div>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="downloadReport()">📄 PDF-Bericht</button>
+  <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+  <div class="installTip">Die Daten bleiben lokal in dieser App. Nutze regelmässig Backup oder PDF-Bericht, damit nichts verloren geht.</div>
+</div>
+
+<div class="card" id="analysisCard">
+  <div class="panelHead"><h2>Analyse</h2><span class="toggleText" id="analysisState">ausgeblendet</span></div>
+  <div class="analysisPanel" id="analysisPanel">
+    <div class="btnRow">
+      <button class="analysisBtn" onclick="showAnalysis(7)">7 Tage</button>
+      <button class="analysisBtn" onclick="showAnalysis(30)">30 Tage</button>
+    </div>
+    <button class="analysisBtn" style="width:100%;margin-top:10px" onclick="showDayAnalysis()">Tagesanalyse für gewähltes Datum</button><button class="analysisBtn" style="width:100%;margin-top:10px" onclick="showDayCurve()">Wirkungsverlauf (Diagramm)</button>
+    <div id="analysis">Tippe auf 7 oder 30 Tage.</div>
+  </div>
+</div>
+
+<div class="card" id="entriesCard">
+  <h2>Heutige Einträge</h2>
+  <p class="small" style="margin-top:6px">Heute ist offen sichtbar. Die vergangenen Tage stehen darunter aufklappbar als Verlauf.</p>
+  <div id="entries"></div>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY="ritalin-protokoll-v9-ohne-bereich", DOSE_KEY="ritalin-protokoll-v9-tagesdosis";
+let selectedActivities=[], currentDays=7;
+const activities=["Mails","Meeting","Konzeptarbeit","Admin","Telefon / Teams","Haushalt","Sozial","Freizeit"];
+const categories=[["focus","Konzentration","sehr schlecht","sehr gut"],["restlessness","Unruhe / Bewegungsdrang","ruhig","sehr unruhig"],["impulsivity","Impulsivität","kontrolliert","unkontrolliert"],["mood","Stimmung","sehr negativ","sehr gut"],["organisation","Organisation / Gedächtnis","kaum möglich","sehr gut"],["sideEffects","Nebenwirkungen","keine","stark"]];
+
+function today(){return new Date().toISOString().slice(0,10)}
+function nowTime(){return new Date().toTimeString().slice(0,5)}
+function setNow(){document.getElementById("time").value=nowTime()}
+function getEntries(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return[]}}
+function saveEntries(x){localStorage.setItem(STORAGE_KEY,JSON.stringify(x))}
+function getDoses(){try{return JSON.parse(localStorage.getItem(DOSE_KEY)||"{}")}catch{return{}}}
+function saveDoses(x){localStorage.setItem(DOSE_KEY,JSON.stringify(x))}
+function fmtDate(d){return d.toISOString().slice(0,10)}
+function shortDate(s){const[y,m,d]=s.split("-");return `${d}.${m}.`}
+function weekdayName(s){return["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][new Date(s+"T00:00:00").getDay()]}
+function avg(arr){const c=arr.filter(v=>Number.isFinite(Number(v)));return c.length?c.reduce((a,b)=>a+Number(b),0)/c.length:0}
+function scrollToEntries(){document.getElementById("entriesCard").scrollIntoView({behavior:"smooth"})}
+function dateRange(days){const out=[];for(let i=days-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);d.setHours(0,0,0,0);out.push(fmtDate(d))}return out}
+
+function doseText(date){
+  const d=getDoses()[date]; if(!d)return"Keine Tagesdosis gespeichert";
+  const p=[]; if(d.dose1Mg||d.dose1Time)p.push(`${d.dose1Mg||"?"} mg${d.dose1Time?" um "+d.dose1Time:""}`);
+  if(d.dose2Mg||d.dose2Time)p.push(`${d.dose2Mg||"?"} mg${d.dose2Time?" um "+d.dose2Time:""}`);
+  return p.length?p.join(" + "):"Keine Tagesdosis gespeichert"
+}
+function loadDailyDose(date){
+  const d=getDoses()[date]||{};
+  dose1Time.value=d.dose1Time||""; dose1Mg.value=d.dose1Mg||""; dose2Time.value=d.dose2Time||""; dose2Mg.value=d.dose2Mg||"";
+  doseStatus.textContent=doseText(date)
+}
+function saveDailyDose(){
+  const d=getDoses(), day=date.value||today();
+  d[day]={dose1Time:dose1Time.value,dose1Mg:dose1Mg.value.trim(),dose2Time:dose2Time.value,dose2Mg:dose2Mg.value.trim()};
+  saveDoses(d); loadDailyDose(day); renderEntries()
+}
+
+function toggleSection(id){const el=document.getElementById(id);el.style.display=el.style.display==="none"?"block":"none"}
+function toggleAnalysis(){
+  const p=analysisPanel; p.classList.toggle("open");
+  analysisState.textContent=p.classList.contains("open")?"eingeblendet":"ausgeblendet";
+  if(p.classList.contains("open")){showAnalysis(currentDays); analysisCard.scrollIntoView({behavior:"smooth"})}
+}
+
+function renderActivities(){
+  const box=document.getElementById("activities"); box.innerHTML="";
+  activities.forEach(a=>{const b=document.createElement("button"); b.className="activity"; b.textContent=a;
+    b.onclick=()=>{if(selectedActivities.includes(a))selectedActivities=selectedActivities.filter(x=>x!==a);else selectedActivities.push(a); b.classList.toggle("active")};
+    box.appendChild(b)
+  })
+}
+function clearActivities(){selectedActivities=[];document.querySelectorAll(".activity").forEach(x=>x.classList.remove("active"))}
+function renderScales(){
+  const box=scales; box.innerHTML="";
+  categories.forEach(([key,label,low,high])=>{
+    const div=document.createElement("div"); div.className="scale";
+    div.innerHTML=`<div class="scaleTop"><div><div class="scaleTitle">${label}</div><div class="hint">0 = ${low} · 10 = ${high}</div></div><div class="score" id="${key}Val">5</div></div><input id="${key}" type="range" min="0" max="10" step="1" value="5" oninput="document.getElementById('${key}Val').textContent=this.value">`;
+    box.appendChild(div)
+  })
+}
+function addEntry(){
+  const custom=customActivity.value.trim(), acts=[...selectedActivities]; if(custom)acts.push(custom);
+  const scores={}; categories.forEach(([key])=>scores[key]=Number(document.getElementById(key).value));
+  const e={id:Date.now().toString(),date:date.value||today(),time:time.value||nowTime(),activities:acts,activity:acts.join(", "),notes:notes.value.trim(),scores};
+  saveEntries([e,...getEntries()]);
+  clearActivities(); customActivity.value=""; notes.value=""; setNow();
+  categories.forEach(([key])=>{document.getElementById(key).value=5;document.getElementById(key+"Val").textContent=5});
+  renderEntries(); if(analysisPanel.classList.contains("open"))showAnalysis(currentDays)
+}
+function deleteEntry(id){saveEntries(getEntries().filter(e=>e.id!==id));renderEntries();if(analysisPanel.classList.contains("open"))showAnalysis(currentDays)}
+function entryActivitiesText(e){return Array.isArray(e.activities)&&e.activities.length?e.activities.join(", "):(e.activity||"")}
+function renderEntry(e){
+  const acts=entryActivitiesText(e);
+  return `<div class="entry"><div class="entryTop"><div><b>${e.time}</b></div><button class="danger" onclick="deleteEntry('${e.id}')">Löschen</button></div>${acts?`<p style="margin-top:10px;color:#111827">Aktivitäten: <b>${acts}</b></p>`:""}<div class="grid">${categories.map(([key,label])=>`<span>${label}: <b>${e.scores[key]}</b></span>`).join("")}</div>${e.notes?`<p style="margin-top:10px;color:#374151">${e.notes}</p>`:""}</div>`
+}
+function renderEntries(){
+  const all=getEntries(), days=dateRange(7).reverse(), t=today();
+  const todayList=all.filter(e=>e.date===t).sort((a,b)=>(b.time||"").localeCompare(a.time||""));
+  let h=`<div class="todayBlock"><h3>Heute · ${weekdayName(t)} · ${shortDate(t)}</h3><p class="small" style="margin-top:-4px">💊 ${doseText(t)}</p>`;
+  h+=todayList.length?todayList.map(renderEntry).join(""):`<p class="small" style="margin-top:8px">Noch keine Einträge heute.</p>`;
+  h+=`</div><div class="pastTitle">Vergangene Tage</div>`;
+  days.filter(d=>d!==t).forEach((day,i)=>{
+    const id="day_"+i, list=all.filter(e=>e.date===day).sort((a,b)=>(b.time||"").localeCompare(a.time||""));
+    h+=`<div class="dayBlock"><button onclick="toggleSection('${id}')" class="analysisBtn" style="width:100%">${weekdayName(day)} · ${shortDate(day)} (${list.length})</button><div id="${id}" style="display:none"><p class="small" style="margin-top:8px">💊 ${doseText(day)}</p>`;
+    h+=list.length?list.map(renderEntry).join(""):`<p class="small" style="margin-top:8px">Keine Einträge.</p>`;
+    h+=`</div></div>`
+  });
+  entries.innerHTML=h
+}
+
+function showAnalysis(days){
+  currentDays=days;
+  const range=dateRange(days), data=getEntries().filter(e=>range.includes(e.date));
+  if(!data.length){
+    analysis.innerHTML=`<p class="small" style="margin-top:12px">Keine Einträge in den letzten ${days} Tagen.</p>`;
+    return
+  }
+
+  function dailyAvg(d,k){
+    const s=data.filter(e=>e.date===d);
+    return avg(s.map(e=>Number(e.scores[k]||0)))
+  }
+
+  const colors={focus:"#3b82f6",restlessness:"#f59e0b",impulsivity:"#a855f7",mood:"#10b981",organisation:"#06b6d4",sideEffects:"#ef4444"};
+
+  function averageBars(){
+    const rows=categories.map(([k,l])=>{
+      const val=avg(data.map(e=>Number(e.scores[k]||0)));
+      return `<div class="avgBar">
+        <div class="avgBarTop"><span>${l}</span><b>${val.toFixed(1)}</b></div>
+        <div class="avgTrack"><div class="avgFill" style="width:${Math.max(0,Math.min(100,val*10))}%;background:${colors[k]}"></div></div>
+      </div>`
+    }).join("");
+    return `<div class="analysisBox">
+      <b>Durchschnitt letzte ${days} Tage</b><br>
+      <span class="small">${data.length} Einträge ausgewertet. Die Balken zeigen den Durchschnitt über den gewählten Zeitraum.</span>
+      ${rows}
+    </div>`
+  }
+
+  function timeMatrix(){
+    const header=range.map(d=>`<div class="matrixDate">${shortDate(d)}</div>`).join("");
+    const rows=categories.map(([k,l])=>{
+      const cells=range.map(d=>{
+        const v=dailyAvg(d,k);
+        return `<div class="matrixCell cat-${k} ${v ? "" : "empty"}">${v ? v.toFixed(1) : "-"}</div>`
+      }).join("");
+      return `<div class="matrixRow"><div class="matrixLabel">${l}</div>${cells}</div>`
+    }).join("");
+    return `<div class="analysisBox">
+      <b>Zeitliche Veränderung pro Tag</b>
+      <div class="small" style="margin-top:5px">Pro Tag der Durchschnitt je Kategorie. So erkennst du Veränderungen über die Woche.</div>
+      <div class="matrixScroll">
+        <div class="matrix">
+          <div class="matrixHeader"><div></div>${header}</div>
+          ${rows}
+        </div>
+      </div>
+    </div>`
+  }
+
+  function lineChart(){
+    const W=640,H=300,L=42,R=18,T=22,B=46,pw=W-L-R,ph=H-T-B,xs=range.length>1?pw/(range.length-1):pw,y=v=>T+ph-(Math.max(0,Math.min(10,v))/10)*ph,x=i=>L+i*xs;
+    const grid=[0,2,4,6,8,10].map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#e5e7eb"/><text x="8" y="${y(v)+4}" font-size="11" fill="#64748b">${v}</text>`).join("");
+    const lines=categories.map(([k,l])=>{
+      const vals=range.map(d=>dailyAvg(d,k)),pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(" "),cir=vals.map((v,i)=>v?`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${colors[k]}"><title>${l}: ${v.toFixed(1)} am ${shortDate(range[i])}</title></circle>`:"").join("");
+      return `<polyline points="${pts}" fill="none" stroke="${colors[k]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${cir}`
+    }).join("");
+    const dates=range.map((d,i)=>`<text x="${x(i)}" y="${H-18}" font-size="11" text-anchor="middle" fill="#64748b">${shortDate(d)}</text>`).join("");
+    const leg=categories.map(([k,l])=>`<span class="legendItem"><span class="legendDot" style="background:${colors[k]}"></span>${l}</span>`).join("");
+    return `<div class="analysisBox"><b>Linienverlauf</b><div class="small" style="margin-top:5px">Zusätzliche Verlaufssicht. Skala 0–10.</div><div class="lineChartBox"><div class="lineScroll"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${lines}${dates}</svg></div><div class="legend">${leg}</div></div></div>`
+  }
+
+  function activityAnalysis(){
+    const amap={};
+    data.forEach(e=>{
+      const acts=(Array.isArray(e.activities)&&e.activities.length?e.activities:(e.activity?e.activity.split(",").map(x=>x.trim()):[]));
+      acts.forEach(a=>{
+        if(!amap[a])amap[a]=[];
+        amap[a].push(e)
+      })
+    });
+    const arows=Object.entries(amap)
+      .map(([a,l])=>({a,n:l.length,f:avg(l.map(e=>e.scores.focus)),m:avg(l.map(e=>e.scores.mood)),o:avg(l.map(e=>e.scores.organisation)),u:avg(l.map(e=>e.scores.restlessness)),i:avg(l.map(e=>e.scores.impulsivity)),s:avg(l.map(e=>e.scores.sideEffects))}))
+      .sort((x,y)=>y.n-x.n)
+      .slice(0,10);
+
+    if(!arows.length){
+      return `<div class="analysisBox"><b>Auswertung nach Aktivitäten</b><p class="small" style="margin-top:8px">Noch keine Aktivitäten ausgewertet.</p></div>`
+    }
+
+    const rows=arows.map(r=>`<tr>
+      <td>${r.a}<br><span class="small">${r.n} Einträge</span></td>
+      <td>${r.f.toFixed(1)}</td>
+      <td>${r.m.toFixed(1)}</td>
+      <td>${r.o.toFixed(1)}</td>
+      <td>${r.u.toFixed(1)}</td>
+      <td>${r.i.toFixed(1)}</td>
+      <td>${r.s.toFixed(1)}</td>
+    </tr>`).join("");
+
+    return `<div class="analysisBox">
+      <b>Auswertung nach Aktivitäten</b>
+      <div class="small" style="margin-top:5px">So siehst du, bei welchen Aktivitäten z. B. Konzentration oder Organisation höher bzw. Unruhe niedriger war.</div>
+      <div style="overflow-x:auto">
+        <table class="activityTable">
+          <thead><tr><th>Aktivität</th><th>Konz.</th><th>Stimmung</th><th>Org.</th><th>Unruhe</th><th>Impuls.</th><th>Nebenw.</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`
+  }
+
+  analysis.innerHTML = averageBars() + timeMatrix() + lineChart() + activityAnalysis()
+}
+
+function showDayAnalysis(){
+  const selectedDate = document.getElementById("date").value || today();
+  const list = getEntries().filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+
+  if(!analysisPanel.classList.contains("open")){
+    analysisPanel.classList.add("open");
+    analysisState.textContent="eingeblendet";
+  }
+
+  if(!list.length){
+    analysis.innerHTML = `<div class="analysisBox">
+      <b>Tagesanalyse: ${weekdayName(selectedDate)} · ${shortDate(selectedDate)}</b>
+      <p class="small" style="margin-top:8px">Für dieses Datum gibt es noch keine Einträge.</p>
+    </div>`;
+    analysisCard.scrollIntoView({behavior:"smooth"});
+    return;
+  }
+
+  const colors={focus:"#3b82f6",restlessness:"#f59e0b",impulsivity:"#a855f7",mood:"#10b981",organisation:"#06b6d4",sideEffects:"#ef4444"};
+
+  function dayBar(k,l){
+    const val=avg(list.map(e=>Number(e.scores[k]||0)));
+    return `<div class="avgBar">
+      <div class="avgBarTop"><span>${l}</span><b>${val.toFixed(1)}</b></div>
+      <div class="avgTrack"><div class="avgFill" style="width:${Math.max(0,Math.min(100,val*10))}%;background:${colors[k]}"></div></div>
+    </div>`;
+  }
+
+  const avgBars = categories.map(([k,l])=>dayBar(k,l)).join("");
+
+  const timeline = list.map(e=>{
+    const acts = entryActivitiesText(e);
+    return `<div class="timelineItem">
+      <div class="timelineTime">${e.time || "-"}</div>
+      ${acts ? `<div style="margin-top:4px">Aktivitäten: <b>${acts}</b></div>` : ""}
+      <div class="timelineScores">
+        ${categories.map(([k,l])=>`<span>${l}: <b>${e.scores[k]}</b></span>`).join("")}
+      </div>
+      ${e.notes ? `<p style="margin-top:8px;color:#374151">${e.notes}</p>` : ""}
+    </div>`;
+  }).join("");
+
+  const amap={};
+  list.forEach(e=>{
+    const acts=(Array.isArray(e.activities)&&e.activities.length?e.activities:(e.activity?e.activity.split(",").map(x=>x.trim()).filter(Boolean):[]));
+    acts.forEach(a=>{
+      if(!amap[a])amap[a]=[];
+      amap[a].push(e);
+    });
+  });
+
+  const activityRows = Object.entries(amap).map(([a,items])=>({
+    a,n:items.length,
+    f:avg(items.map(e=>e.scores.focus)),
+    m:avg(items.map(e=>e.scores.mood)),
+    o:avg(items.map(e=>e.scores.organisation)),
+    u:avg(items.map(e=>e.scores.restlessness)),
+    s:avg(items.map(e=>e.scores.sideEffects))
+  })).sort((x,y)=>y.n-x.n).map(r=>`<tr>
+      <td>${r.a}<br><span class="small">${r.n} Einträge</span></td>
+      <td>${r.f.toFixed(1)}</td>
+      <td>${r.m.toFixed(1)}</td>
+      <td>${r.o.toFixed(1)}</td>
+      <td>${r.u.toFixed(1)}</td>
+      <td>${r.s.toFixed(1)}</td>
+    </tr>`).join("");
+
+  analysis.innerHTML = `
+    <div class="analysisBox">
+      <b>Tagesanalyse: ${weekdayName(selectedDate)} · ${shortDate(selectedDate)}</b><br>
+      <span class="small">${list.length} Einträge · 💊 ${doseText(selectedDate)}</span>
+      ${avgBars}
+    </div>
+
+    <div class="analysisBox">
+      <b>Tagesverlauf nach Uhrzeit</b>
+      <div class="small" style="margin-top:5px">Chronologischer Verlauf deiner Einträge innerhalb des Tages.</div>
+      <div class="dayTimeline">${timeline}</div>
+    </div>
+
+    <div class="analysisBox">
+      <b>Aktivitäten an diesem Tag</b>
+      <div style="overflow-x:auto">
+        <table class="activityTable">
+          <thead><tr><th>Aktivität</th><th>Konz.</th><th>Stimmung</th><th>Org.</th><th>Unruhe</th><th>Nebenw.</th></tr></thead>
+          <tbody>${activityRows || '<tr><td colspan="6">Keine Aktivitäten erfasst.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  analysisCard.scrollIntoView({behavior:"smooth"});
+}
+
+
+
+function showDayCurve(){
+  const selectedDate = document.getElementById("date").value || today();
+  const list = getEntries().filter(e=>e.date===selectedDate)
+    .sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+
+  if(!analysisPanel.classList.contains("open")){
+    analysisPanel.classList.add("open");
+    analysisState.textContent="eingeblendet";
+  }
+
+  if(list.length < 2){
+    analysis.innerHTML = `<div class="analysisBox">
+      <b>Wirkungsverlauf: ${weekdayName(selectedDate)} · ${shortDate(selectedDate)}</b>
+      <p class="small">Für ein sinnvolles Tagesdiagramm braucht es mindestens zwei Einträge am selben Tag.</p>
+    </div>`;
+    analysisCard.scrollIntoView({behavior:"smooth"});
+    return;
+  }
+
+  function timeToMin(t){
+    if(!t || !t.includes(":")) return null;
+    const [h,m]=t.split(":").map(Number);
+    return h*60+m;
+  }
+  function minToTime(min){
+    const h=Math.floor(min/60);
+    const m=min%60;
+    return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+  }
+
+  const doseObj = getDoses()[selectedDate] || {};
+  const doses = [];
+  if(doseObj.dose1Time || doseObj.dose1Mg){
+    doses.push({time:doseObj.dose1Time, mg:doseObj.dose1Mg, min:timeToMin(doseObj.dose1Time), label:"1. Einnahme"});
+  }
+  if(doseObj.dose2Time || doseObj.dose2Mg){
+    doses.push({time:doseObj.dose2Time, mg:doseObj.dose2Mg, min:timeToMin(doseObj.dose2Time), label:"2. Einnahme"});
+  }
+
+  const points = list.map(e=>({
+    x: timeToMin(e.time||"00:00"),
+    time:e.time||"",
+    focus:Number(e.scores.focus||0),
+    mood:Number(e.scores.mood||0),
+    rest:Number(e.scores.restlessness||0),
+    side:Number(e.scores.sideEffects||0),
+    acts:entryActivitiesText(e)
+  })).filter(p=>p.x!==null);
+
+  const allX = points.map(p=>p.x).concat(doses.filter(d=>d.min!==null).map(d=>d.min));
+  const minX = Math.min(...allX) - 20;
+  const maxX = Math.max(...allX) + 20;
+
+  const W=680,H=320,padL=44,padR=20,padT=24,padB=50;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+
+  function scaleX(x){ return padL + (x-minX)/(maxX-minX)*plotW; }
+  function scaleY(y){ return padT + plotH - (Math.max(0,Math.min(10,y))/10)*plotH; }
+
+  function line(key,color){
+    const path = points.map((p,i)=>{
+      const x=scaleX(p.x), y=scaleY(p[key]);
+      return (i===0?`M ${x} ${y}`:`L ${x} ${y}`);
+    }).join(" ");
+    return `<path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function circles(key,color){
+    return points.map(p=>`<circle cx="${scaleX(p.x)}" cy="${scaleY(p[key])}" r="4.5" fill="${color}"><title>${p.time} · ${key}: ${p[key]}</title></circle>`).join("");
+  }
+
+  const grid=[0,2,4,6,8,10].map(v=>`
+    <line x1="${padL}" y1="${scaleY(v)}" x2="${W-padR}" y2="${scaleY(v)}" stroke="#e5e7eb"/>
+    <text x="8" y="${scaleY(v)+4}" font-size="11" fill="#64748b">${v}</text>
+  `).join("");
+
+  const timeLabels=points.map(p=>`
+    <text x="${scaleX(p.x)}" y="${H-18}" font-size="11" text-anchor="middle" fill="#64748b">${p.time}</text>
+  `).join("");
+
+  const doseMarkers=doses.filter(d=>d.min!==null).map(d=>{
+    const x=scaleX(d.min);
+    return `
+      <line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#7c6df2" stroke-width="2" stroke-dasharray="5 5"/>
+      <text x="${x}" y="${padT-6}" font-size="11" text-anchor="middle" fill="#4c1d95">💊 ${d.mg || "?"}mg</text>
+    `;
+  }).join("");
+
+  // Phase detection based on focus changes
+  let phases=[];
+  let maxRise={value:-99, from:null, to:null};
+  let maxDrop={value:99, from:null, to:null};
+  for(let i=1;i<points.length;i++){
+    const diff=points[i].focus-points[i-1].focus;
+    if(diff>maxRise.value) maxRise={value:diff, from:points[i-1], to:points[i]};
+    if(diff<maxDrop.value) maxDrop={value:diff, from:points[i-1], to:points[i]};
+  }
+  const peak=points.reduce((a,b)=>b.focus>a.focus?b:a,points[0]);
+  const highRest=points.reduce((a,b)=>b.rest>a.rest?b:a,points[0]);
+  if(maxRise.value>=2) phases.push(`🟢 <b>Wirkungsanstieg:</b> Fokus steigt von ${maxRise.from.time} bis ${maxRise.to.time} deutlich (${maxRise.from.focus} → ${maxRise.to.focus}).`);
+  phases.push(`🔵 <b>Peak Konzentration:</b> höchster Fokus um ${peak.time} (${peak.focus}/10). ${peak.acts ? "Aktivität: "+peak.acts+"." : ""}`);
+  if(maxDrop.value<=-2) phases.push(`🔴 <b>Möglicher Abfall/Rebound:</b> Fokus sinkt von ${maxDrop.from.time} bis ${maxDrop.to.time} deutlich (${maxDrop.from.focus} → ${maxDrop.to.focus}).`);
+  if(highRest.rest>=7) phases.push(`🟠 <b>Unruhe-Hinweis:</b> höchste Unruhe um ${highRest.time} (${highRest.rest}/10).`);
+
+  // Time since dose for each entry
+  function sinceDoseText(p){
+    const valid=doses.filter(d=>d.min!==null && d.min<=p.x).sort((a,b)=>b.min-a.min);
+    if(!valid.length) return "vor Einnahme / keine Dosis davor";
+    const d=valid[0];
+    const diff=p.x-d.min;
+    const h=Math.floor(diff/60), m=diff%60;
+    return `${h>0?h+"h ":""}${m}min nach ${d.label}`;
+  }
+  const entryRows=points.map(p=>`
+    <tr>
+      <td>${p.time}</td>
+      <td>${sinceDoseText(p)}</td>
+      <td>${p.focus}</td>
+      <td>${p.mood}</td>
+      <td>${p.rest}</td>
+      <td>${p.side}</td>
+      <td>${p.acts || ""}</td>
+    </tr>
+  `).join("");
+
+  analysis.innerHTML = `
+    <div class="analysisBox">
+      <b>Wirkungsverlauf: ${weekdayName(selectedDate)} · ${shortDate(selectedDate)}</b><br>
+      <span class="small">💊 ${doseText(selectedDate)} · ${points.length} Einträge</span>
+    </div>
+
+    <div class="analysisBox">
+      <b>Tageskurve mit Dosis-Markern</b>
+      <div class="small" style="margin-top:5px">X-Achse = Uhrzeit, Y-Achse = Skala 0–10. Die violetten Linien markieren die Einnahmen.</div>
+      <div class="lineChartBox">
+        <div class="lineScroll">
+          <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+            ${grid}
+            ${doseMarkers}
+            ${line("focus","#3b82f6")}
+            ${line("mood","#10b981")}
+            ${line("rest","#f59e0b")}
+            ${line("side","#ef4444")}
+            ${circles("focus","#3b82f6")}
+            ${circles("mood","#10b981")}
+            ${circles("rest","#f59e0b")}
+            ${circles("side","#ef4444")}
+            ${timeLabels}
+          </svg>
+        </div>
+        <div class="legend">
+          <span class="legendItem"><span class="legendDot" style="background:#3b82f6"></span>Konzentration</span>
+          <span class="legendItem"><span class="legendDot" style="background:#10b981"></span>Stimmung</span>
+          <span class="legendItem"><span class="legendDot" style="background:#f59e0b"></span>Unruhe</span>
+          <span class="legendItem"><span class="legendDot" style="background:#ef4444"></span>Nebenwirkungen</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="analysisBox">
+      <b>Erkannte Wirkungsphasen</b>
+      <div style="margin-top:8px;color:#374151">${phases.map(p=>`<p style="color:#374151;margin:7px 0">${p}</p>`).join("")}</div>
+    </div>
+
+    <div class="analysisBox">
+      <b>Einträge nach Zeit seit Einnahme</b>
+      <div style="overflow-x:auto">
+        <table class="activityTable">
+          <thead><tr><th>Zeit</th><th>Bezug zur Dosis</th><th>Konz.</th><th>Stimmung</th><th>Unruhe</th><th>Nebenw.</th><th>Aktivität</th></tr></thead>
+          <tbody>${entryRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  analysisCard.scrollIntoView({behavior:"smooth"});
+}
+function downloadFile(n,c,t){const b=new Blob([c],{type:t}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;a.click();URL.revokeObjectURL(u)}
+function downloadBackup(){downloadFile("ritalin-protokoll-backup.json",JSON.stringify({app:"Ritalin-Protokoll",version:"v9-ohne-bereich",exportedAt:new Date().toISOString(),entries:getEntries(),doses:getDoses()},null,2),"application/json;charset=utf-8")}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+
+function importBackup(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const data = JSON.parse(e.target.result);
+      const importedEntries = Array.isArray(data.entries) ? data.entries : [];
+      const importedDoses = data.doses && typeof data.doses === "object" ? data.doses : {};
+
+      if(!importedEntries.length && !Object.keys(importedDoses).length){
+        alert("In dieser Backup-Datei wurden keine Einträge gefunden.");
+        return;
+      }
+
+      const replace = confirm(
+        "Backup gefunden:\\n" +
+        importedEntries.length + " Einträge und " + Object.keys(importedDoses).length + " Tagesdosis-Einträge.\\n\\n" +
+        "OK = bestehende Daten ersetzen\\nAbbrechen = Backup zusätzlich hinzufügen"
+      );
+
+      if(replace){
+        saveEntries(importedEntries);
+        saveDoses(importedDoses);
+      } else {
+        const currentEntries = getEntries();
+        const existingIds = new Set(currentEntries.map(x => x.id));
+        const mergedEntries = [...currentEntries];
+
+        importedEntries.forEach(entry => {
+          if(!entry.id || existingIds.has(entry.id)){
+            entry.id = Date.now().toString() + "_" + Math.random().toString(16).slice(2);
+          }
+          mergedEntries.push(entry);
+        });
+
+        const mergedDoses = {...getDoses(), ...importedDoses};
+        saveEntries(mergedEntries);
+        saveDoses(mergedDoses);
+      }
+
+      loadDailyDose(document.getElementById("date").value || today());
+      renderEntries();
+      if(analysisPanel.classList.contains("open")) showAnalysis(currentDays);
+      alert("Backup wurde erfolgreich importiert.");
+    } catch(err){
+      alert("Backup konnte nicht gelesen werden. Bitte wähle eine gültige JSON-Backup-Datei aus.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadReport(){
+  const allEntries = getEntries().sort((a,b)=>`${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+  const allDates = [...new Set(allEntries.map(e=>e.date))].sort();
+  const selectedDays = currentDays || 7;
+  const range = dateRange(selectedDays);
+  const entries = allEntries.filter(e => range.includes(e.date));
+
+  function avgFor(list,key){ return avg(list.map(e=>Number(e.scores && e.scores[key] || 0))) }
+  function dailyAvgReport(day,key){
+    const s = entries.filter(e=>e.date===day);
+    return avgFor(s,key);
+  }
+  function actsText(e){ return entryActivitiesText(e) || ""; }
+
+  const colorMap = {
+    focus:"#3b82f6", restlessness:"#f59e0b", impulsivity:"#a855f7",
+    mood:"#10b981", organisation:"#06b6d4", sideEffects:"#ef4444"
+  };
+
+  const avgRows = categories.map(([k,l])=>{
+    const val = avgFor(entries,k);
+    return `<tr>
+      <td>${escapeHtml(l)}</td>
+      <td>${val.toFixed(1)}</td>
+      <td><div class="bar"><div style="width:${Math.max(0,Math.min(100,val*10))}%;background:${colorMap[k]}"></div></div></td>
+    </tr>`;
+  }).join("");
+
+  const matrixHeader = range.map(d=>`<th>${escapeHtml(shortDate(d))}</th>`).join("");
+  const matrixRows = categories.map(([k,l])=>{
+    const cells = range.map(d=>{
+      const v = dailyAvgReport(d,k);
+      return `<td class="cell ${v ? "" : "empty"}">${v ? v.toFixed(1) : "-"}</td>`;
+    }).join("");
+    return `<tr><th>${escapeHtml(l)}</th>${cells}</tr>`;
+  }).join("");
+
+  const activityMap = {};
+  entries.forEach(e=>{
+    const acts = Array.isArray(e.activities) && e.activities.length
+      ? e.activities
+      : (e.activity ? e.activity.split(",").map(x=>x.trim()).filter(Boolean) : []);
+    acts.forEach(a=>{
+      if(!activityMap[a]) activityMap[a]=[];
+      activityMap[a].push(e);
+    });
+  });
+
+  const activityRows = Object.entries(activityMap)
+    .map(([a,list])=>({
+      a,n:list.length,
+      focus:avgFor(list,"focus"),
+      mood:avgFor(list,"mood"),
+      organisation:avgFor(list,"organisation"),
+      restlessness:avgFor(list,"restlessness"),
+      impulsivity:avgFor(list,"impulsivity"),
+      sideEffects:avgFor(list,"sideEffects")
+    }))
+    .sort((x,y)=>y.n-x.n)
+    .map(r=>`<tr>
+      <td><b>${escapeHtml(r.a)}</b><br><span>${r.n} Einträge</span></td>
+      <td>${r.focus.toFixed(1)}</td>
+      <td>${r.mood.toFixed(1)}</td>
+      <td>${r.organisation.toFixed(1)}</td>
+      <td>${r.restlessness.toFixed(1)}</td>
+      <td>${r.impulsivity.toFixed(1)}</td>
+      <td>${r.sideEffects.toFixed(1)}</td>
+    </tr>`).join("");
+
+  const dayRows = [...new Set(allEntries.map(e=>e.date))].sort().reverse().map(day=>{
+    const list = allEntries.filter(e=>e.date===day);
+    return `<tr>
+      <td><b>${escapeHtml(weekdayName(day))}</b><br>${escapeHtml(shortDate(day))}</td>
+      <td>${escapeHtml(doseText(day))}</td>
+      <td>${list.length}</td>
+      <td>${avgFor(list,"focus").toFixed(1)}</td>
+      <td>${avgFor(list,"mood").toFixed(1)}</td>
+      <td>${avgFor(list,"organisation").toFixed(1)}</td>
+      <td>${avgFor(list,"restlessness").toFixed(1)}</td>
+      <td>${avgFor(list,"sideEffects").toFixed(1)}</td>
+    </tr>`;
+  }).join("");
+
+  const detailRows = allEntries.map(e=>`<tr>
+    <td>${escapeHtml(weekdayName(e.date))}<br>${escapeHtml(shortDate(e.date))}</td>
+    <td>${escapeHtml(e.time)}</td>
+    <td>${escapeHtml(doseText(e.date))}</td>
+    <td>${escapeHtml(actsText(e))}</td>
+    <td>${escapeHtml(e.scores && e.scores.focus)}</td>
+    <td>${escapeHtml(e.scores && e.scores.restlessness)}</td>
+    <td>${escapeHtml(e.scores && e.scores.impulsivity)}</td>
+    <td>${escapeHtml(e.scores && e.scores.mood)}</td>
+    <td>${escapeHtml(e.scores && e.scores.organisation)}</td>
+    <td>${escapeHtml(e.scores && e.scores.sideEffects)}</td>
+    <td>${escapeHtml(e.notes)}</td>
+  </tr>`).join("");
+
+  const doc = `<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ritalin-Protokoll Bericht</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#111827;background:white}
+.header{border-bottom:4px solid #7c6df2;padding-bottom:14px;margin-bottom:18px}
+h1{margin:0 0 4px;font-size:30px}
+h2{margin-top:28px;font-size:21px;color:#4c1d95}
+h3{margin-top:18px;font-size:16px;color:#334155}
+.meta{color:#667085;margin:0}
+.note{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0;color:#475569}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+th,td{border:1px solid #d1d5db;padding:7px;vertical-align:top}
+th{background:#f3f0ff;text-align:left;color:#2f236c}
+.matrix th,.matrix td{text-align:center}
+.matrix th:first-child{text-align:left;min-width:130px}
+.cell{font-weight:bold;background:#f8fafc}
+.cell.empty{color:#94a3b8}
+.bar{height:11px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar div{height:100%;border-radius:999px}
+button{padding:12px 18px;border-radius:12px;border:0;background:#7c6df2;color:white;font-weight:bold;margin-bottom:14px}
+.section{break-inside:avoid}
+@media print{
+  button{display:none}
+  body{margin:10px}
+  table{font-size:9px}
+  h1{font-size:24px}
+  h2{font-size:17px}
+  .header{border-bottom:2px solid #7c6df2}
+}
+</style>
+</head>
+<body>
+<button onclick="window.print()">Als PDF speichern / drucken</button>
+
+<div class="header">
+  <h1>Ritalin-Protokoll Bericht</h1>
+  <p class="meta">Exportiert am ${new Date().toLocaleString("de-DE")} · ${allEntries.length} Einträge insgesamt · Analysezeitraum: letzte ${selectedDays} Tage</p>
+</div>
+
+<div class="note">
+  Dieser Bericht fasst deine Selbstbeobachtung zusammen. Er dient als Gesprächsgrundlage und ersetzt keine medizinische Beurteilung.
+</div>
+
+<div class="section">
+  <h2>1. Durchschnitt letzte ${selectedDays} Tage</h2>
+  <p class="meta">${entries.length} Einträge im Analysezeitraum. Die Balken zeigen den Durchschnitt je Kategorie auf einer Skala von 0 bis 10.</p>
+  <table>
+    <thead><tr><th>Kategorie</th><th>Wert</th><th>Balken</th></tr></thead>
+    <tbody>${avgRows || '<tr><td colspan="3">Keine Einträge im Analysezeitraum.</td></tr>'}</tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>2. Zeitliche Veränderung pro Tag</h2>
+  <p class="meta">Pro Tag wird der Durchschnitt je Kategorie angezeigt.</p>
+  <table class="matrix">
+    <thead><tr><th>Kategorie</th>${matrixHeader}</tr></thead>
+    <tbody>${matrixRows}</tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>3. Auswertung nach Aktivitäten</h2>
+  <p class="meta">Mehrfach gewählte Aktivitäten werden jeweils separat mitgezählt.</p>
+  <table>
+    <thead><tr><th>Aktivität</th><th>Konz.</th><th>Stimmung</th><th>Org.</th><th>Unruhe</th><th>Impuls.</th><th>Nebenw.</th></tr></thead>
+    <tbody>${activityRows || '<tr><td colspan="7">Keine Aktivitäten im Analysezeitraum erfasst.</td></tr>'}</tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>4. Tagesübersicht gesamt</h2>
+  <table>
+    <thead><tr><th>Tag</th><th>Tagesdosis</th><th>Einträge</th><th>Konz.</th><th>Stimmung</th><th>Org.</th><th>Unruhe</th><th>Nebenw.</th></tr></thead>
+    <tbody>${dayRows || '<tr><td colspan="8">Keine Einträge vorhanden.</td></tr>'}</tbody>
+  </table>
+</div>
+
+<div>
+  <h2>5. Detailprotokoll</h2>
+  <table>
+    <thead><tr><th>Tag</th><th>Zeit</th><th>Tagesdosis</th><th>Aktivitäten</th><th>Konz.</th><th>Unruhe</th><th>Impuls.</th><th>Stimmung</th><th>Org.</th><th>Nebenw.</th><th>Notizen</th></tr></thead>
+    <tbody>${detailRows || '<tr><td colspan="11">Keine Einträge vorhanden.</td></tr>'}</tbody>
+  </table>
+</div>
+
+</body>
+</html>`;
+
+  downloadFile("ritalin-protokoll-analyse-bericht.html", doc, "text/html;charset=utf-8");
+}
+
+date.value=today();setNow();loadDailyDose(today());date.addEventListener("change",e=>loadDailyDose(e.target.value||today()));renderActivities();renderScales();renderEntries();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
